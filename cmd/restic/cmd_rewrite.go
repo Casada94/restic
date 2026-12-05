@@ -92,7 +92,7 @@ func (sma snapshotMetadataArgs) convert() (*snapshotMetadata, error) {
 
 	var timeStamp *time.Time
 	if sma.Time != "" {
-		t, err := time.ParseInLocation(global.TimeFormat, sma.Time, time.Local)
+		t, err := ui.ParseTime(sma.Time)
 		if err != nil {
 			return nil, errors.Fatalf("error in time option: %v", err)
 		}
@@ -163,7 +163,7 @@ func rewriteSnapshot(ctx context.Context, repo *repository.Repository, sn *data.
 			rewriteNode = gatherExcludeFilters(rejectByNameFuncs, printer)
 		}
 
-		rewriter, querySize := walker.NewSnapshotSizeRewriter(rewriteNode, keepEmptyDirectoryFunc)
+		rewriter, querySize := walker.NewSnapshotSizeRewriter(rewriteNode, keepEmptyDirectoryFunc, nil)
 
 		filter = func(ctx context.Context, sn *data.Snapshot, uploader restic.BlobSaver) (restic.ID, *data.SnapshotSummary, error) {
 			id, err := rewriter.RewriteTree(ctx, repo, uploader, "/", *sn.Tree)
@@ -245,7 +245,7 @@ func filterAndReplaceSnapshot(ctx context.Context, repo restic.Repository, sn *d
 		}
 
 		if newMetadata != nil && newMetadata.Hostname != "" {
-			printer.P("would set hostname to %s", newMetadata.Hostname)
+			printer.P("would set hostname to %s", ui.Quote(newMetadata.Hostname))
 		}
 
 		return true, nil
@@ -268,7 +268,7 @@ func filterAndReplaceSnapshot(ctx context.Context, repo restic.Repository, sn *d
 	}
 
 	if newMetadata != nil && newMetadata.Hostname != "" {
-		printer.P("setting host to %s", newMetadata.Hostname)
+		printer.P("setting host to %s", ui.Quote(newMetadata.Hostname))
 		sn.Hostname = newMetadata.Hostname
 	}
 
